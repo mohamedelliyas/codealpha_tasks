@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeNet | Modern Social Network</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Google Material Symbols Rounded -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- MAIN APP WRAPPER (Hidden when not logged in) -->
+  <div id="app-wrapper" class="app-wrapper hidden">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="logo-area">
+        <span class="material-symbols-rounded logo-icon">bolt</span>
+        <span class="logo-text">VibeNet</span>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="feed" id="nav-feed">
+          <span class="material-symbols-rounded">home</span>
+          <span class="nav-label">Home Feed</span>
+        </button>
+        <button class="nav-item" data-view="explore" id="nav-explore">
+          <span class="material-symbols-rounded">search</span>
+          <span class="nav-label">Explore</span>
+        </button>
+        <button class="nav-item" data-view="profile" id="nav-profile-btn">
+          <span class="material-symbols-rounded">person</span>
+          <span class="nav-label">My Profile</span>
+        </button>
+        <button class="btn btn-primary btn-compose" id="btn-compose-post">
+          <span class="material-symbols-rounded">add_circle</span>
+          <span class="nav-label">Create Post</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" id="btn-logout">
+          <span class="material-symbols-rounded">logout</span>
+          <span class="nav-label">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER FEED / CONTENT AREA -->
+    <main class="main-content">
+      <!-- Top header bar for active view/theme toggle -->
+      <header class="content-header">
+        <h1 id="view-title">Home Feed</h1>
+        <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+          <span class="material-symbols-rounded" id="theme-icon">light_mode</span>
+        </button>
+      </header>
+
+      <!-- VIEW: HOME FEED -->
+      <section id="view-feed" class="app-view active">
+        <!-- Post Composer Box -->
+        <div class="composer-card">
+          <div class="composer-avatar-wrapper">
+            <img class="user-avatar current-user-avatar" src="" alt="Your avatar">
+          </div>
+          <form id="form-create-post" class="composer-form">
+            <textarea id="post-content-input" placeholder="What's vibing today? Share your thoughts..." required></textarea>
+            
+            <!-- Dynamic Post Options (Image URL input toggle) -->
+            <div id="image-input-container" class="image-input-container hidden">
+              <span class="material-symbols-rounded">image</span>
+              <input type="url" id="post-image-url" placeholder="Paste image URL (e.g. Unsplash link)">
+            </div>
+            
+            <div class="composer-footer">
+              <button type="button" class="btn-icon" id="btn-toggle-image-input" title="Add Image">
+                <span class="material-symbols-rounded">add_photo_alternate</span>
+              </button>
+              <button type="submit" class="btn btn-primary">
+                <span>Post</span>
+                <span class="material-symbols-rounded">send</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Feed list container -->
+        <div id="feed-posts" class="posts-list">
+          <!-- Dynamically populated posts -->
+        </div>
+      </section>
+
+      <!-- VIEW: EXPLORE / SEARCH -->
+      <section id="view-explore" class="app-view hidden">
+        <div class="search-bar-card">
+          <span class="material-symbols-rounded search-icon">search</span>
+          <input type="text" id="search-users-input" placeholder="Search users by name or @username..." autocomplete="off">
+        </div>
+
+        <div id="search-results-section" class="search-results-section">
+          <h3>Users Found</h3>
+          <div id="search-results-list" class="users-grid">
+            <!-- Dynamically populated search results -->
+          </div>
+          <div id="search-placeholder-msg" class="placeholder-msg">
+            <span class="material-symbols-rounded">group</span>
+            <p>Start typing to search for creators on VibeNet...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: USER PROFILE -->
+      <section id="view-profile" class="app-view hidden">
+        <!-- Profile details card -->
+        <div class="profile-header-card">
+          <div class="profile-cover"></div>
+          <div class="profile-info-row">
+            <div class="profile-avatar-container">
+              <img id="profile-avatar" src="" alt="User avatar">
+            </div>
+            <div class="profile-actions" id="profile-action-buttons">
+              <!-- Edit Profile or Follow/Unfollow button loaded dynamically -->
+            </div>
+          </div>
+
+          <div class="profile-details">
+            <h2 id="profile-name"></h2>
+            <span class="profile-username" id="profile-username"></span>
+            <p class="profile-bio" id="profile-bio"></p>
+            
+            <div class="profile-stats">
+              <div class="stat-item" id="stat-posts-count">
+                <span class="stat-num">0</span>
+                <span class="stat-label">Posts</span>
+              </div>
+              <div class="stat-item clickable" id="stat-followers">
+                <span class="stat-num" id="profile-followers-count">0</span>
+                <span class="stat-label">Followers</span>
+              </div>
+              <div class="stat-item clickable" id="stat-following">
+                <span class="stat-num" id="profile-following-count">0</span>
+                <span class="stat-label">Following</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-posts-section">
+          <h3>User Posts</h3>
+          <div id="profile-posts-list" class="posts-list">
+            <!-- Dynamically populated posts from this user -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <!-- Current User Mini Card -->
+      <div class="user-mini-card">
+        <img class="user-avatar current-user-avatar" src="" alt="Your Avatar">
+        <div class="user-mini-info">
+          <span class="user-mini-name" id="my-display-name">Guest</span>
+          <span class="user-mini-handle" id="my-username">@guest</span>
+        </div>
+        <button class="btn-icon-small" id="btn-edit-profile-mini" title="Edit Profile">
+          <span class="material-symbols-rounded">edit</span>
+        </button>
+      </div>
+
+      <!-- Who to Follow Panel -->
+      <div class="right-panel-card">
+        <h3>Who to Follow</h3>
+        <div id="follow-suggestions" class="follow-suggestions-list">
+          <!-- Dynamically populated suggestions -->
+        </div>
+      </div>
+
+      <!-- Developer Quick Switch Tool -->
+      <div class="right-panel-card dev-card">
+        <div class="dev-header">
+          <span class="material-symbols-rounded dev-icon">terminal</span>
+          <h3>Interviewer DevTools</h3>
+        </div>
+        <p class="dev-desc">Instantly swap sessions to test the follow/like interactions without re-authenticating!</p>
+        <div class="dev-actions">
+          <select id="dev-user-select" class="dev-select">
+            <option value="" disabled selected>Switch Active Account...</option>
+            <option value="alice">Alice Vance (@alice)</option>
+            <option value="bob">Bob Miller (@bob)</option>
+            <option value="charlie">Charlie Smith (@charlie)</option>
+          </select>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- AUTHENTICATION DIALOG (Overlay full-screen, shown when token missing) -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="material-symbols-rounded auth-logo">bolt</span>
+        <h2>Welcome to VibeNet</h2>
+        <p>A modern space to connect and share your vibe.</p>
+      </div>
+
+      <!-- Tab Buttons -->
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tab-login-btn">Sign In</button>
+        <button class="auth-tab-btn" id="tab-register-btn">Create Account</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="form-login" class="auth-form">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-rounded input-icon">alternate_email</span>
+            <input type="text" id="login-username" placeholder="Username" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-rounded input-icon">lock</span>
+            <input type="password" id="login-password" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Sign In</span>
+          <span class="material-symbols-rounded">login</span>
+        </button>
+        
+        <div class="demo-creds-hint">
+          <p><strong>Demo credentials:</strong> username: <code>alice</code>, <code>bob</code>, or <code>charlie</code> / password: <code>password123</code></p>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="form-register" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reg-username">Username</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-rounded input-icon">alternate_email</span>
+            <input type="text" id="reg-username" placeholder="alice_dev" required pattern="^[a-zA-Z0-9_]{3,15}$" title="3-15 alphanumeric characters or underscores">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-display-name">Display Name</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-rounded input-icon">person</span>
+            <input type="text" id="reg-display-name" placeholder="Alice Vance" required>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-rounded input-icon">lock</span>
+            <input type="password" id="reg-password" placeholder="At least 6 characters" required minlength="6">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-bio">Short Bio (Optional)</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-rounded input-icon">notes</span>
+            <input type="text" id="reg-bio" placeholder="What do you do?">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-avatar">Avatar Image URL (Optional)</label>
+          <div class="input-wrapper">
+            <span class="material-symbols-rounded input-icon">link</span>
+            <input type="url" id="reg-avatar" placeholder="https://unsplash.com/your-face">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Create Account</span>
+          <span class="material-symbols-rounded">person_add</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROFILE EDIT MODAL -->
+  <div id="modal-edit-profile" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Edit Profile</h2>
+        <button class="btn-close-modal" id="btn-close-edit-modal">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <form id="form-edit-profile" class="modal-form">
+        <div class="form-group">
+          <label for="edit-display-name">Display Name</label>
+          <input type="text" id="edit-display-name" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="edit-bio">Bio</label>
+          <textarea id="edit-bio" rows="3" placeholder="Tell the community about yourself..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-avatar-url">Avatar URL</label>
+          <input type="url" id="edit-avatar-url">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-edit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMPOSE POST MODAL (For mobile/quick access) -->
+  <div id="modal-compose-post" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Compose New Post</h2>
+        <button class="btn-close-modal" id="btn-close-compose-modal">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+      <form id="form-modal-create-post" class="modal-form">
+        <div class="form-group">
+          <textarea id="modal-post-content-input" rows="4" placeholder="What's vibing?" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="modal-post-image-url">Image URL (Optional)</label>
+          <input type="url" id="modal-post-image-url" placeholder="https://images.unsplash.com/...">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-compose">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <span>Post</span>
+            <span class="material-symbols-rounded">send</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Client-side Javascript -->
+  <script src="app.js"></script>
+</body>
+</html>
